@@ -273,7 +273,16 @@ function applySupplement(rows, sup) {
       const named = here.filter(r => r[4] && !r._supNew);
       const blank = here.filter(r => !r[4] && !r._supNew);
 
-      if (named.some(r => r[4] === name) || mine.some(r => r[4] === name)) { out.skipped++; continue; }
+      const same = named.concat(mine).find(r => r[4] === name);
+      if (same) {
+        // 관세청 자료에 이미 있는 사람이라도 "추가업무" 는 덧붙인다 (사진 하단 메모 등 자료에 없는 업무).
+        const extra = String(p['추가업무'] || '').trim();
+        if (extra && !bare(same[5] + (same._supJob || '')).includes(bare(extra))) {
+          same._supJob = same._supJob ? same._supJob + ', ' + extra : extra;
+        }
+        out.skipped++;
+        continue;
+      }
 
       if (named.length && wins) {            // 자료에 다른 이름이 있는데 사진이 더 최신인 경우
         const r = named[0];
